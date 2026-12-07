@@ -2186,12 +2186,23 @@ namespace
 		P_FINISH;
 		P_NATIVE_BEGIN;
 		const AFortWeapon* Weapon = Cast<AFortWeapon>(Context);
-		AFortPlayerController* Owner = Weapon ? Cast<AFortPlayerController>(Weapon->GetOwner()) : nullptr;
-		const IAbilitySystemInterface* Interface = Owner ? Cast<IAbilitySystemInterface>(Owner->PlayerState) : nullptr;
+		const AActor* Owner = Weapon ? Weapon->GetOwner() : nullptr;
+		const APlayerState* PlayerState = nullptr;
+		// Inventory equips the weapon with the pawn as its actor owner.
+		if (const APawn* Pawn = Cast<APawn>(Owner))
+		{
+			PlayerState = Pawn->GetPlayerState();
+		}
+		else if (const AController* Controller = Cast<AController>(Owner))
+		{
+			PlayerState = Controller->PlayerState;
+		}
+		const IAbilitySystemInterface* Interface = Cast<IAbilitySystemInterface>(PlayerState);
 		UAbilitySystemComponent* ASC = Interface ? Interface->GetAbilitySystemComponent() : nullptr;
 		if (ASC && SpecHandle.IsValid())
 		{
-			if (FGameplayAbilitySpec* Spec = ASC->FindAbilitySpecFromHandle(SpecHandle))
+			FGameplayAbilitySpec* Spec = ASC->FindAbilitySpecFromHandle(SpecHandle);
+			if (Spec && Spec->SourceObject == Weapon)
 			{
 				ASC->AbilitySpecInputReleased(*Spec);
 			}
