@@ -3603,7 +3603,7 @@ def attach_snippets(name, functions, entries, ctx, package, skipped=(), member_n
             if target is None or target["rpc"] or not target["notify"]:
                 reject("RepNotify function %s is not emitted" % fname)
                 continue
-            want = "void %s()" % fname
+            want = "void %s(%s)" % (fname, ", ".join(target["args"]))
         else:
             reject("unknown kind %r or name %r" % (kind, fname))
             continue

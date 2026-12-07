@@ -197,8 +197,8 @@ bool AFortWeapon::GetIsTargeting() const
 
 int32 AFortWeapon::GetLocalMagazineAmmoCount() const
 {
-	// Native target 0x14269d650; CONFIDENCE: high.
-	return NativeRecoveredInt32_0x8d8;
+	// CONFIDENCE: low. Use the replicated magazine while local shot prediction is unavailable.
+	return GetMagazineAmmoCount();
 }
 
 int32 AFortWeapon::GetMagazineAmmoCount() const
@@ -434,7 +434,8 @@ void AFortWeapon::K2_ConsumeAmmo(int32 Quantity)
 
 void AFortWeapon::OnRep_AmmoCount(int32 OldAmmoCount)
 {
-	// Body not recovered: reflection-derived stub.
+	// CONFIDENCE: low. Refresh the equipped weapon display on magazine replication.
+	OnAmmoCountChanged();
 }
 
 void AFortWeapon::OnRep_ChargeStatusPack()
@@ -1329,8 +1330,9 @@ void AFortWeapon::NativeReload838()
 	    if (Stats && static_cast<uint8>(ReloadType) != 0)
 	    {
 	        const int32 Capacity = NativeGetBulletsPerClip14269b000();
-	        if (Capacity > 0 && NativeRecoveredInt32_0x8d8 < Capacity)
-	            Duration *= static_cast<float>(static_cast<int32>(static_cast<uint32>(Capacity) - static_cast<uint32>(NativeRecoveredInt32_0x8d8))) / static_cast<float>(Capacity);
+	        const int32 LocalAmmoCount = GetLocalMagazineAmmoCount();
+	        if (Capacity > 0 && LocalAmmoCount < Capacity)
+	            Duration *= static_cast<float>(Capacity - LocalAmmoCount) / static_cast<float>(Capacity);
 	    }
 	    OnLocalReloadStarted.Broadcast(Duration, ReloadType);
 	    if (NativeSupportsCharge1426a5af0() && NativeIsAutomatic1426a5ab0())

@@ -23,8 +23,9 @@ if (ASC && ASC->TryActivateAbility(ReloadAbilitySpecHandle, true))
     if (Stats && static_cast<uint8>(ReloadType) != 0)
     {
         const int32 Capacity = NativeGetBulletsPerClip14269b000();
-        if (Capacity > 0 && NativeRecoveredInt32_0x8d8 < Capacity)
-            Duration *= static_cast<float>(static_cast<int32>(static_cast<uint32>(Capacity) - static_cast<uint32>(NativeRecoveredInt32_0x8d8))) / static_cast<float>(Capacity);
+        const int32 LocalAmmoCount = GetLocalMagazineAmmoCount();
+        if (Capacity > 0 && LocalAmmoCount < Capacity)
+            Duration *= static_cast<float>(Capacity - LocalAmmoCount) / static_cast<float>(Capacity);
     }
     OnLocalReloadStarted.Broadcast(Duration, ReloadType);
     if (NativeSupportsCharge1426a5af0() && NativeIsAutomatic1426a5ab0())

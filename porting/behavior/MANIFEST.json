@@ -42375,8 +42375,19 @@
     "status": "ported",
     "reflection_flags": "0x54020400",
     "static": false,
-    "notes": "Primary vtable 0x14620a008 slot 0x800; full target capture and constructor proof in native-evidence.json.",
+    "notes": "Primary vtable 0x14620a008 slot 0x800. Compatibility implementation reads the replicated count while local prediction is unimplemented.",
     "class": "AFortWeapon"
+  },
+  {
+    "class": "AFortWeapon",
+    "function": "OnRep_AmmoCount",
+    "kind": "onrep",
+    "signature": "void OnRep_AmmoCount(int32 OldAmmoCount)",
+    "signature_status": "declared",
+    "inc_path": "porting/behavior/AFortWeapon/OnRep_AmmoCount.inc",
+    "confidence": "low",
+    "status": "ported",
+    "notes": "Compatibility implementation forwards the replicated magazine update to the weapon's UI event."
   },
   {
     "function": "IsProjectileWeapon",

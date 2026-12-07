@@ -799,8 +799,15 @@ namespace
 		P_NATIVE_BEGIN;
 		if (AFortWeapon* Weapon = Cast<AFortWeapon>(Context))
 		{
-			Weapon->AmmoCount = FMath::Max(0, Weapon->AmmoCount - FMath::Max(Quantity, 0));
-			Weapon->ForceNetUpdate();
+			const int32 PreviousAmmo = Weapon->AmmoCount;
+			Weapon->AmmoCount = FMath::Max(0, PreviousAmmo - FMath::Max(Quantity, 0));
+			if (Weapon->HasAuthority() && Weapon->AmmoCount != PreviousAmmo)
+			{
+				Weapon->ForceNetUpdate();
+				const APawn* OwnerPawn = Cast<APawn>(Weapon->GetOwner());
+				AFortPlayerController* Controller = Cast<AFortPlayerController>(OwnerPawn ? OwnerPawn->GetController() : Weapon->GetOwner());
+				FortAthenaInventory::SetLoadedAmmo(Controller, Weapon->ItemEntryGuid, Weapon->AmmoCount);
+			}
 		}
 		P_NATIVE_END;
 	}
